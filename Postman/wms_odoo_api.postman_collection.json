@@ -1,0 +1,639 @@
+{
+ "info": {
+  "name": "WMS Functional Implementation - Odoo API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "https://YOURDB.odoo.com"
+  },
+  {
+   "key": "api_key",
+   "value": ""
+  },
+  {
+   "key": "sku",
+   "value": "LAP-001"
+  },
+  {
+   "key": "customer_name",
+   "value": "BrightByte"
+  },
+  {
+   "key": "product_id",
+   "value": ""
+  },
+  {
+   "key": "customer_id",
+   "value": ""
+  },
+  {
+   "key": "vendor_id",
+   "value": ""
+  },
+  {
+   "key": "so_id",
+   "value": ""
+  },
+  {
+   "key": "so_name",
+   "value": ""
+  },
+  {
+   "key": "po_id",
+   "value": ""
+  },
+  {
+   "key": "big_so_id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1 Master data and stock",
+   "item": [
+    {
+     "name": "Product by SKU",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"default_code\",\"=\",\"{{sku}}\"]],\"fields\":[\"name\",\"default_code\",\"qty_available\"]}"
+      },
+      "url": "{{base_url}}/json/2/product.product/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.test(\"SKU found\", () => pm.expect(r.length).to.be.above(0));",
+         "if (r.length) pm.collectionVariables.set(\"product_id\", r[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Stock by bin",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"product_id\",\"=\",{{product_id}}],[\"location_id.usage\",\"=\",\"internal\"]],\"fields\":[\"location_id\",\"quantity\",\"reserved_quantity\",\"available_quantity\"]}"
+      },
+      "url": "{{base_url}}/json/2/stock.quant/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Customer lookup",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"name\",\"ilike\",\"{{customer_name}}\"]],\"fields\":[\"name\"],\"limit\":1}"
+      },
+      "url": "{{base_url}}/json/2/res.partner/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.test(\"Customer found\", () => pm.expect(r.length).to.be.above(0));",
+         "if (r.length) pm.collectionVariables.set(\"customer_id\", r[0].id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2 Outbound order",
+   "item": [
+    {
+     "name": "Create sales order",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"vals_list\":[{\"partner_id\":{{customer_id}},\"order_line\":[[0,0,{\"product_id\":{{product_id}},\"product_uom_qty\":2}]]}]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/create"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.collectionVariables.set(\"so_id\", Array.isArray(r) ? r[0] : r);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Confirm sales order",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"ids\":[{{so_id}}]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/action_confirm"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Read order",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"id\",\"=\",{{so_id}}]],\"fields\":[\"name\",\"state\"]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.test(\"Order confirmed\", () => pm.expect(r[0].state).to.eql(\"sale\"));",
+         "pm.collectionVariables.set(\"so_name\", r[0].name);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Track warehouse moves",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"picking_id.origin\",\"=\",\"{{so_name}}\"]],\"fields\":[\"picking_id\",\"product_id\",\"product_uom_qty\",\"quantity\",\"state\"]}"
+      },
+      "url": "{{base_url}}/json/2/stock.move/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3 Inbound PO",
+   "item": [
+    {
+     "name": "Get a vendor from existing PO",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[],\"fields\":[\"partner_id\"],\"limit\":1}"
+      },
+      "url": "{{base_url}}/json/2/purchase.order/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.test(\"Vendor found\", () => pm.expect(r.length).to.be.above(0));",
+         "if (r.length) pm.collectionVariables.set(\"vendor_id\", r[0].partner_id[0]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Create PO",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"vals_list\":[{\"partner_id\":{{vendor_id}},\"order_line\":[[0,0,{\"product_id\":{{product_id}},\"product_qty\":5}]]}]}"
+      },
+      "url": "{{base_url}}/json/2/purchase.order/create"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.collectionVariables.set(\"po_id\", Array.isArray(r) ? r[0] : r);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Confirm PO",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"ids\":[{{po_id}}]}"
+      },
+      "url": "{{base_url}}/json/2/purchase.order/button_confirm"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PO status and receipt",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"id\",\"=\",{{po_id}}]],\"fields\":[\"name\",\"state\",\"receipt_status\",\"amount_total\",\"picking_ids\"]}"
+      },
+      "url": "{{base_url}}/json/2/purchase.order/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "4 Negative tests",
+   "item": [
+    {
+     "name": "Wrong API key",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer wrong-key"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[],\"limit\":1}"
+      },
+      "url": "{{base_url}}/json/2/product.product/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Rejected with 401\", () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Unknown product ID",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"vals_list\":[{\"partner_id\":{{customer_id}},\"order_line\":[[0,0,{\"product_id\":99999999,\"product_uom_qty\":1}]]}]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/create"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Request fails\", () => pm.expect(pm.response.code).to.be.at.least(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Create order above stock",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"vals_list\":[{\"partner_id\":{{customer_id}},\"order_line\":[[0,0,{\"product_id\":{{product_id}},\"product_uom_qty\":9999}]]}]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/create"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.collectionVariables.set(\"big_so_id\", Array.isArray(r) ? r[0] : r);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Confirm order above stock",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"ids\":[{{big_so_id}}]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/action_confirm"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Read order",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"id\",\"=\",{{big_so_id}}]],\"fields\":[\"name\",\"state\"]}"
+      },
+      "url": "{{base_url}}/json/2/sale.order/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+         "const r = pm.response.json();",
+         "pm.test(\"Order confirmed\", () => pm.expect(r[0].state).to.eql(\"sale\"));",
+         "pm.collectionVariables.set(\"so_name\", r[0].name);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Check shortage (reserved below demand)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "bearer {{api_key}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"domain\":[[\"picking_id.origin\",\"=\",\"{{so_name}}\"]],\"fields\":[\"picking_id\",\"product_id\",\"product_uom_qty\",\"quantity\",\"state\"]}"
+      },
+      "url": "{{base_url}}/json/2/stock.move/search_read"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
