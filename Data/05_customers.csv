@@ -1,0 +1,13 @@
+External ID,Name,Is a Company,City,State,Country,Email
+cust_brightbyte_retail_pvt_ltd,BrightByte Retail Pvt Ltd,True,Chennai,Tamil Nadu,India,purchasing@brightbyte.example
+cust_kaveri_digital_mart,Kaveri Digital Mart,True,Coimbatore,Tamil Nadu,India,purchasing@kaveridigital.example
+cust_salem_tech_hub,Salem Tech Hub,True,Salem,Tamil Nadu,India,purchasing@salemtechhub.example
+cust_madurai_gadget_world,Madurai Gadget World,True,Madurai,Tamil Nadu,India,purchasing@maduraigadget.example
+cust_trichy_techbazaar,Trichy TechBazaar,True,Tiruchirappalli,Tamil Nadu,India,purchasing@trichytechbazaar.example
+cust_namma_electronics,Namma Electronics,True,Bengaluru,Karnataka,India,purchasing@nammaelectronics.example
+cust_deccan_digital_retail,Deccan Digital Retail,True,Hyderabad,Telangana,India,purchasing@deccandigital.example
+cust_malabar_tech_store,Malabar Tech Store,True,Kochi,Kerala,India,purchasing@malabartech.example
+cust_konkan_smart_devices,Konkan Smart Devices,True,Mumbai,Maharashtra,India,purchasing@konkansmart.example
+cust_sahyadri_tech_mart,Sahyadri Tech Mart,True,Pune,Maharashtra,India,purchasing@sahyadritech.example
+cust_capital_compu_centre,Capital Compu Centre,True,New Delhi,Delhi,India,purchasing@capitalcompu.example
+cust_vizag_digital_point,Vizag Digital Point,True,Visakhapatnam,Andhra Pradesh,India,purchasing@vizagdigital.example

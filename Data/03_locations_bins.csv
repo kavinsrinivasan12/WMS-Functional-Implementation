@@ -1,0 +1,25 @@
+External ID,Location Name,Parent Location/External ID,Location Type
+loc_a_r1_b1,A-R1-B1,loc_z_a_computing,Internal
+loc_a_r1_b2,A-R1-B2,loc_z_a_computing,Internal
+loc_a_r1_b3,A-R1-B3,loc_z_a_computing,Internal
+loc_a_r2_b1,A-R2-B1,loc_z_a_computing,Internal
+loc_a_r2_b2,A-R2-B2,loc_z_a_computing,Internal
+loc_a_r2_b3,A-R2-B3,loc_z_a_computing,Internal
+loc_b_r1_b1,B-R1-B1,loc_z_b_mobility,Internal
+loc_b_r1_b2,B-R1-B2,loc_z_b_mobility,Internal
+loc_b_r1_b3,B-R1-B3,loc_z_b_mobility,Internal
+loc_b_r2_b1,B-R2-B1,loc_z_b_mobility,Internal
+loc_b_r2_b2,B-R2-B2,loc_z_b_mobility,Internal
+loc_b_r2_b3,B-R2-B3,loc_z_b_mobility,Internal
+loc_c_r1_b1,C-R1-B1,loc_z_c_audio_peripherals,Internal
+loc_c_r1_b2,C-R1-B2,loc_z_c_audio_peripherals,Internal
+loc_c_r1_b3,C-R1-B3,loc_z_c_audio_peripherals,Internal
+loc_c_r2_b1,C-R2-B1,loc_z_c_audio_peripherals,Internal
+loc_c_r2_b2,C-R2-B2,loc_z_c_audio_peripherals,Internal
+loc_c_r2_b3,C-R2-B3,loc_z_c_audio_peripherals,Internal
+loc_d_r1_b1,D-R1-B1,loc_z_d_network_storage,Internal
+loc_d_r1_b2,D-R1-B2,loc_z_d_network_storage,Internal
+loc_d_r1_b3,D-R1-B3,loc_z_d_network_storage,Internal
+loc_d_r2_b1,D-R2-B1,loc_z_d_network_storage,Internal
+loc_d_r2_b2,D-R2-B2,loc_z_d_network_storage,Internal
+loc_d_r2_b3,D-R2-B3,loc_z_d_network_storage,Internal

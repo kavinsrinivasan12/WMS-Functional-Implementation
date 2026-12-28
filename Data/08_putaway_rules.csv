@@ -1,0 +1,9 @@
+When product arrives in/External ID,Product Category,Store to sublocation/External ID
+stock.stock_location_stock,Goods / Laptops,loc_z_a_computing
+stock.stock_location_stock,Goods / Tablets,loc_z_a_computing
+stock.stock_location_stock,Goods / Smartphones,loc_z_b_mobility
+stock.stock_location_stock,Goods / Smartwatches & Wearables,loc_z_b_mobility
+stock.stock_location_stock,Goods / Audio,loc_z_c_audio_peripherals
+stock.stock_location_stock,Goods / Peripherals & Accessories,loc_z_c_audio_peripherals
+stock.stock_location_stock,Goods / Networking,loc_z_d_network_storage
+stock.stock_location_stock,Goods / Storage,loc_z_d_network_storage

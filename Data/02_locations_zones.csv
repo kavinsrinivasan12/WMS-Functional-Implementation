@@ -1,0 +1,5 @@
+External ID,Location Name,Parent Location/External ID,Location Type
+loc_z_a_computing,Z-A Computing,stock.stock_location_stock,Internal
+loc_z_b_mobility,Z-B Mobility,stock.stock_location_stock,Internal
+loc_z_c_audio_peripherals,Z-C Audio-Peripherals,stock.stock_location_stock,Internal
+loc_z_d_network_storage,Z-D Network-Storage,stock.stock_location_stock,Internal
