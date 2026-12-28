@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WMS Functional Implementation — Dock to Dispatch</title>
+  <meta name="description" content="A dock-to-dispatch warehouse configured in Odoo Inventory for a demo tech products distributor, TWH Tech Distribution Pvt Ltd." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Sticky Top Wayfinding Bar -->
+  <header class="topbar" id="topbar" aria-label="Primary navigation">
+    <div class="topbar__inner">
+      <a class="topbar__brand" href="#top" aria-label="Back to top">
+        <span class="topbar__mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </span>
+        <span class="topbar__title">TWH WMS</span>
+      </a>
+
+      <div class="topbar__current" id="current-station" aria-live="polite">
+        <span class="topbar__dot" aria-hidden="true"></span>
+        <span class="topbar__current-code" id="current-station-code">DOCK</span>
+        <span class="topbar__current-name" id="current-station-name">Overview</span>
+      </div>
+
+      <nav class="topbar__nav" aria-label="Warehouse stations">
+        <a href="#receiving" data-nav="receiving">Receive</a>
+        <a href="#storage" data-nav="storage">Store</a>
+        <a href="#picking" data-nav="picking">Pick</a>
+        <a href="#packing" data-nav="packing">Pack</a>
+        <a href="#dispatch" data-nav="dispatch">Dispatch</a>
+        <a href="#returns" data-nav="returns">Returns</a>
+        <a href="#api-testing" data-nav="api-testing" class="topbar__nav--wide">API</a>
+      </nav>
+    </div>
+    <div class="topbar__progress" aria-hidden="true">
+      <div class="topbar__progress-fill" id="topbar-progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero" id="top" data-station-code="DOCK" data-station-name="Overview">
+      <div class="hero__grid-bg" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <div class="hero__eyebrow">
+          <span class="badge-mono">TWH</span>
+          <span class="hero__route-label">Dock &rarr; Quality Control &rarr; Stock &rarr; Pick &rarr; Pack &rarr; Dispatch</span>
+        </div>
+        <h1 class="hero__title">WMS Functional Implementation</h1>
+        <p class="hero__subtitle">
+          A dock-to-dispatch warehouse configured in Odoo Inventory for a demo tech products distributor,
+          <strong>TWH Tech Distribution Pvt Ltd</strong>.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="https://github.com/kavinsrinivasan12/WMS-Functional-Implementation" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+            View on GitHub
+          </a>
+          <a class="btn btn--secondary" href="#receiving">
+            Follow the Flow
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14" />
+              <path d="m19 12-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Stats Strip -->
+        <div class="stats-strip" role="region" aria-label="Configuration summary">
+          <div class="stats-strip__item">
+            <span class="stats-strip__value">80</span>
+            <span class="stats-strip__label">products</span>
+          </div>
+          <div class="stats-strip__item">
+            <span class="stats-strip__value">3-step</span>
+            <span class="stats-strip__label">receipts</span>
+          </div>
+          <div class="stats-strip__item">
+            <span class="stats-strip__value">3-step</span>
+            <span class="stats-strip__label">deliveries</span>
+          </div>
+          <div class="stats-strip__item">
+            <span class="stats-strip__value">3</span>
+            <span class="stats-strip__label">removal strategies</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Route Timeline Container (Vertical Line + Moving Package Icon) -->
+    <div class="route-shell" id="route-shell">
+      <div class="route-rail" aria-hidden="true">
+        <div class="route-rail__track"></div>
+        <div class="route-rail__fill" id="route-fill"></div>
+        <div class="route-package" id="route-package">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- STATION 01: RECEIVING -->
+      <section class="station" id="receiving" data-station-code="01" data-station-name="Receiving">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">01</span>
+            <span class="signboard__label">Receiving</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Purchase orders, approval at ₹5,00,000 and above, and the 3-step inbound flow: <code>Receipt &gt; Quality Control &gt; Storage</code>.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1: Text Left / Image Right -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Inbound Setup</span>
+              <h2 class="flow-row__title">3-step warehouse configuration</h2>
+              <p>Warehouse <code>TWH</code> is configured for <strong>Receive, Quality Control, then Store</strong> on incoming shipments and <strong>Pick, Pack, then Deliver</strong> on outgoing shipments.</p>
+              <div class="flow-steps" aria-label="Inbound flow">
+                <span class="flow-step">Receipt</span>
+                <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+                <span class="flow-step">Quality Control</span>
+                <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+                <span class="flow-step">Storage</span>
+              </div>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/01-warehouse-3step.png" data-lightbox-ref="TWH" data-lightbox-caption="Warehouse TWH configured for 3-step incoming (Receive, Quality Control, then Store) and 3-step outgoing (Pick, Pack, then Deliver).">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH &middot; Configuration</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Warehouse TWH 3-step setup">
+                  <img src="assets/images/01-warehouse-3step.png" alt="Odoo warehouse configuration screen for Tech Warehouse TWH showing 3-step incoming and 3-step outgoing shipments selected" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Warehouse <code>TWH</code> set to 3-step receipts and 3-step deliveries.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2: Image Left / Text Right -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Approval Control</span>
+              <h2 class="flow-row__title">Purchase approval at ₹5,00,000 and above</h2>
+              <p>Orders created by the Buyer at or above ₹5,00,000 pause in <code>To Approve</code> until a Manager approves them. Lower-value orders confirm directly.</p>
+              <ul class="fact-list">
+                <li><code>P00012</code> &mdash; ₹8,08,880.00 routed to <code>To Approve</code></li>
+                <li><code>P00013</code> &mdash; ₹2,02,220.00 confirmed directly</li>
+              </ul>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/01-po-to-approve.png" data-lightbox-ref="P00012" data-lightbox-caption="Purchase order P00012 (₹8,08,880.00) created by Buyer and routed to To Approve because it exceeds ₹5,00,000.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">P00012 &middot; To Approve</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Purchase order P00012 waiting for approval">
+                  <img src="assets/images/01-po-to-approve.png" alt="Purchase order P00012 for 8 MacBook Air units totaling 8,08,880 INR in To Approve status" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>P00012</code> (₹8,08,880.00) held in <code>To Approve</code> after creation by Buyer.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3: Text Left / Image Right -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Dock Receipt</span>
+              <h2 class="flow-row__title">From dock input through quality control</h2>
+              <p>Validated vendor receipts land in <code>TWH / Input</code>, pass through <code>TWH / Quality Control</code>, and move into <code>TWH / Stock</code> via storage transfers.</p>
+              <ul class="fact-list">
+                <li>Receipt <code>TWH/IN/00001</code> linked to <code>P00001</code></li>
+                <li>Storage transfer <code>TWH/STOR/00001</code> moves stock after inspection</li>
+              </ul>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/01-receipt-done.png" data-lightbox-ref="TWH/IN/00001" data-lightbox-caption="Receipt TWH/IN/00001 from Redington India Ltd validated into TWH / Input for purchase order P00001.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH/IN/00001 &middot; Done</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Receipt TWH/IN/00001 validated">
+                  <img src="assets/images/01-receipt-done.png" alt="Receipt TWH/IN/00001 marked Done receiving LAP-001 and PHN-002 into TWH / Input" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Validated receipt <code>TWH/IN/00001</code> moving goods into <code>TWH / Input</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+
+        <!-- Additional Receiving Views (3-column balanced grid) -->
+        <div class="subgrid subgrid--3">
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/01-po-auto-approved.png" data-lightbox-ref="P00013" data-lightbox-caption="Purchase order P00013 (₹2,02,220.00) confirmed directly as a Purchase Order since it falls below ₹5,00,000.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">P00013</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: PO P00013 auto-confirmed">
+              <img src="assets/images/01-po-auto-approved.png" alt="Purchase order P00013 below approval limit confirmed directly" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>P00013</code> (₹2,02,220.00) confirmed below threshold.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/01-po-manager-approved.png" data-lightbox-ref="P00012" data-lightbox-caption="Purchase order P00012 approved by manager (Kavin S), moving from To Approve to Purchase Order.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">P00012 &middot; Approved</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: PO P00012 manager approved">
+              <img src="assets/images/01-po-manager-approved.png" alt="Purchase order P00012 approved by Kavin S moving to Purchase Order status" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>P00012</code> approved and moved to Purchase Order.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/01-storage-transfer.png" data-lightbox-ref="TWH/STOR/00001" data-lightbox-caption="Storage transfer TWH/STOR/00001 moving inspected units from TWH / Quality Control into TWH / Stock.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">TWH/STOR/00001</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Storage transfer TWH/STOR/00001">
+              <img src="assets/images/01-storage-transfer.png" alt="Storage transfer TWH/STOR/00001 from TWH Quality Control to TWH Stock marked Done" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>TWH/STOR/00001</code> from Quality Control to Stock.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- STATION 02: STORAGE -->
+      <section class="station" id="storage" data-station-code="02" data-station-name="Storage">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">02</span>
+            <span class="signboard__label">Storage</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Zones and bins, category putaway rules, storage categories, serial tracking, FIFO, LIFO and Closest Location, reservation methods, and reordering rules.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1: Text Left / Image Right -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Location Hierarchy</span>
+              <h2 class="flow-row__title">Zones and bins</h2>
+              <p>Stock is organized under <code>TWH / Stock</code> across four product zones (<code>Z-A</code> through <code>Z-D</code>), subdivided into rack and bin locations such as <code>A-R1-B1</code> and <code>B-R2-B2</code>.</p>
+              <div class="chip-row">
+                <code>Z-A Computing</code>
+                <code>Z-B Mobility</code>
+                <code>Z-C Audio-Peripherals</code>
+                <code>Z-D Network-Storage</code>
+              </div>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/02-zones.png" data-lightbox-ref="TWH / Zones" data-lightbox-caption="Warehouse location tree for TWH showing Input, Output, Packing Zone, Quality Control, and four storage zones (Z-A through Z-D).">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH &middot; Locations</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: TWH warehouse zones">
+                  <img src="assets/images/02-zones.png" alt="Odoo locations list showing TWH Input, Output, Packing Zone, Quality Control, Stock, and zones Z-A through Z-D" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Location tree showing staging zones and <code>Z-A</code> to <code>Z-D</code> storage zones.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2: Image Left / Text Right -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Putaway &amp; Capacity</span>
+              <h2 class="flow-row__title">Category putaway rules and storage categories</h2>
+              <p>Category putaway rules route incoming items from <code>TWH / Stock</code> directly to their assigned zone. Storage categories define max weight limits with mixed products allowed.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/02-putaway-rules.png" data-lightbox-ref="Putaway Rules" data-lightbox-caption="Category putaway rules routing laptops, tablets, smartphones, wearables, audio, peripherals, networking, and storage to assigned zones.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Putaway Rules</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Category putaway rules">
+                  <img src="assets/images/02-putaway-rules.png" alt="Odoo putaway rules mapping product categories to zones Z-A through Z-D" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Putaway rules mapping each product category to its target zone.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3: Text Left / Image Right -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Traceability</span>
+              <h2 class="flow-row__title">Serial tracking</h2>
+              <p>High-value items are tracked by unique serial numbers from receipt through quality control and into their final bin, visible in Odoo&rsquo;s Traceability Report.</p>
+              <p class="mono-note">Example: <code>[LAP-003]</code> serials <code>LO1</code>, <code>LO2</code>, <code>LO3</code> &rarr; <code>A-R2-B2</code>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/02-traceability.png" data-lightbox-ref="TWH/STOR/00021" data-lightbox-caption="Unfolded Traceability Report tracking [LAP-003] serial numbers LO1, LO2, and LO3 through TWH/IN/00029, TWH/QC/00029, and TWH/STOR/00021 to A-R2-B2.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Traceability Report</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Traceability Report for serial numbers">
+                  <img src="assets/images/02-traceability.png" alt="Unfolded Odoo Traceability Report showing serial numbers LO1, LO2, and LO3 for LAP-003 moved from Ingram Micro India through Input and QC to A-R2-B2" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">End-to-end serial movement for <code>LO1</code>, <code>LO2</code>, and <code>LO3</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 4: Image Left / Text Right -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Removal Strategies</span>
+              <h2 class="flow-row__title">FIFO, LIFO, and Closest Location</h2>
+              <p>Removal strategies control which bin Odoo selects during picking, supporting <strong>FIFO</strong>, <strong>LIFO</strong>, and <strong>Closest Location</strong> rules at the category level.</p>
+              <div class="chip-row">
+                <code>FIFO</code>
+                <code>LIFO</code>
+                <code>Closest Location</code>
+              </div>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/02-fifo-pick.png" data-lightbox-ref="TWH/PICK/00008" data-lightbox-caption="FIFO removal strategy selecting TWH / Stock / Z-B Mobility / B-R1-B2 on pick TWH/PICK/00008 for [PHN-002] Apple iPhone 15.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH/PICK/00008 &middot; FIFO</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: FIFO pick selection">
+                  <img src="assets/images/02-fifo-pick.png" alt="Detailed operations modal for TWH/PICK/00008 picking 5 units of PHN-002 from bin B-R1-B2" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">FIFO selecting bin <code>B-R1-B2</code> on pick <code>TWH/PICK/00008</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 5: Text Left / Image Right -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Stock Control</span>
+              <h2 class="flow-row__title">Reservation methods and reordering rules</h2>
+              <p>Transfers support manual reservation when stock should not be locked automatically. Reordering rules flag low forecasted inventory under <code>TWH / Stock</code> and generate replenishment RFQs.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/02-reordering-rule.png" data-lightbox-ref="Replenishment" data-lightbox-caption="Replenishment view showing reordering rules and suggested order quantities under TWH / Stock.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Replenishment</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Reordering rules view">
+                  <img src="assets/images/02-reordering-rule.png" alt="Odoo Replenishment screen listing PER-002, PER-001, and LAP-004 reordering rules with To Order quantities" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Reordering rules showing forecasted stock and <code>To Order</code> quantities.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+
+        <!-- Additional Storage Views (6 cards: balanced 3x2 grid) -->
+        <div class="subgrid subgrid--3">
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-bins.png" data-lightbox-ref="Bin Codes" data-lightbox-caption="Imported bin locations inside Z-A Computing (A-R1-B1 to A-R2-B3) and Z-B Mobility (B-R1-B1 to B-R2-B3).">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">Bin Locations</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Imported bin locations">
+              <img src="assets/images/02-bins.png" alt="Imported bin codes A-R1-B1 through B-R2-B3 inside Z-A Computing and Z-B Mobility" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Bins under <code>Z-A Computing</code> and <code>Z-B Mobility</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-putaway-auto-bin.png" data-lightbox-ref="TWH/STOR/00011" data-lightbox-caption="Storage transfer TWH/STOR/00011 automatically assigning [PHN-004] Samsung Galaxy A55 5G to TWH / Stock / Z-B Mobility / B-R2-B2.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">TWH/STOR/00011</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Automatic bin assignment">
+              <img src="assets/images/02-putaway-auto-bin.png" alt="Putaway automatically assigning PHN-004 to B-R2-B2" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Auto putaway to bin <code>B-R2-B2</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-storage-categories.png" data-lightbox-ref="Storage Categories" data-lightbox-caption="Four storage categories defining maximum weight limits (10.00 to 30.00) with mixed products allowed.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">Storage Categories</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Storage categories">
+              <img src="assets/images/02-storage-categories.png" alt="Storage categories showing Laptop Rack, Network and Storage Bin, Phone Shelf, and Small Items Shelf" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Storage categories and max weight limits.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-closest-pick.png" data-lightbox-ref="TWH/PICK/00010" data-lightbox-caption="Closest Location removal strategy selecting TWH / Stock / Z-A Computing / A-R1-B1 on pick TWH/PICK/00010 for [PER-002] Logitech M331.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">TWH/PICK/00010</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Closest Location pick">
+              <img src="assets/images/02-closest-pick.png" alt="Detailed operations showing Closest Location picking PER-002 from A-R1-B1" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Closest Location selecting <code>A-R1-B1</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-manual-reservation.png" data-lightbox-ref="TWH/PICK/00007" data-lightbox-caption="Pick TWH/PICK/00007 created from S00007 in Waiting state with stock available, awaiting manual reservation.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">TWH/PICK/00007</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Manual reservation waiting state">
+              <img src="assets/images/02-manual-reservation.png" alt="Pick TWH/PICK/00007 in Waiting status with stock available and Reserve button shown" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Manual reservation awaiting <code>Reserve</code> click.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/02-rfq-generated.png" data-lightbox-ref="P00014" data-lightbox-caption="Purchase order P00014 to Ingram Micro India generated and confirmed for replenishment quantities.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">P00014</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Generated replenishment PO P00014">
+              <img src="assets/images/02-rfq-generated.png" alt="Purchase order P00014 to Ingram Micro India with LAP-005 and LAP-004 confirmed" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Replenishment order <code>P00014</code> confirmed.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- STATION 03: PICKING -->
+      <section class="station" id="picking" data-station-code="03" data-station-name="Picking">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">03</span>
+            <span class="signboard__label">Picking</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Batch and cluster picking workflows to group multiple outbound pick transfers into coordinated warehouse runs.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Batch Picking</span>
+              <h2 class="flow-row__title">Multiple picks in one batch</h2>
+              <p>Batch transfer <code>BATCH/TWH/PICK/00002</code> groups three pick transfers (<code>TWH/PICK/00028</code>, <code>TWH/PICK/00029</code>, and <code>TWH/PICK/00030</code>) assigned to the Picker user.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/03-batch-in-progress.png" data-lightbox-ref="BATCH/TWH/PICK/00002" data-lightbox-caption="Batch transfer BATCH/TWH/PICK/00002 assigned to Picker combining picks TWH/PICK/00028, TWH/PICK/00029, and TWH/PICK/00030.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">BATCH/TWH/PICK/00002 &middot; In progress</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Batch transfer in progress">
+                  <img src="assets/images/03-batch-in-progress.png" alt="Batch transfer BATCH/TWH/PICK/00002 in progress combining three pick transfers" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>BATCH/TWH/PICK/00002</code> in progress with three grouped picks.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Batch Validation</span>
+              <h2 class="flow-row__title">Single validation across orders</h2>
+              <p>Once picked, the entire batch transitions to <code>Done</code> together, keeping demand and picked quantities recorded on each line.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/03-batch-done.png" data-lightbox-ref="BATCH/TWH/PICK/00002" data-lightbox-caption="Completed batch transfer BATCH/TWH/PICK/00002 moving all three orders' items in a single run.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">BATCH/TWH/PICK/00002 &middot; Done</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Batch transfer completed">
+                  <img src="assets/images/03-batch-done.png" alt="Batch transfer BATCH/TWH/PICK/00002 marked Done" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>BATCH/TWH/PICK/00002</code> validated in <code>Done</code> state.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Cluster Picking</span>
+              <h2 class="flow-row__title">Packing per order during picking</h2>
+              <p>Cluster batch <code>BATCH/TWH/PICK/00007</code> consolidates <code>TWH/PICK/00011</code>, <code>TWH/PICK/00014</code>, and <code>TWH/PICK/00016</code> with <code>Put in Pack</code> available to keep each order separated into its own package.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/03-cluster-picking.png" data-lightbox-ref="BATCH/TWH/PICK/00007" data-lightbox-caption="Cluster picking batch BATCH/TWH/PICK/00007 grouping TWH/PICK/00011, TWH/PICK/00014, and TWH/PICK/00016 with Put in Pack enabled.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">BATCH/TWH/PICK/00007</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Cluster picking batch">
+                  <img src="assets/images/03-cluster-picking.png" alt="Cluster picking batch BATCH/TWH/PICK/00007 with Put in Pack button" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>BATCH/TWH/PICK/00007</code> with <code>Put in Pack</code> ready for order separation.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STATION 04: PACKING -->
+      <section class="station" id="packing" data-station-code="04" data-station-name="Packing">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">04</span>
+            <span class="signboard__label">Packing</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Product packagings, reusable package types, and multi-package shipping across outbound deliveries.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Packagings</span>
+              <h2 class="flow-row__title">Case and carton quantities</h2>
+              <p>Product packaging definitions let orders use standard carton multiples, such as <code>Carton of 20</code> assigned on <code>[PHN-004] Samsung Galaxy A55 5G</code>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/04-product-packaging.png" data-lightbox-ref="PHN-004" data-lightbox-caption="Product packaging rule (Carton of 20) configured on [PHN-004] Samsung Galaxy A55 5G.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">PHN-004 &middot; Packagings</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Product packaging setup">
+                  <img src="assets/images/04-product-packaging.png" alt="Product form for Samsung Galaxy A55 5G showing Carton of 20 under Packagings" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>Carton of 20</code> packaging configured on <code>PHN-004</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Package Types</span>
+              <h2 class="flow-row__title">Standard box dimensions and max weights</h2>
+              <p>Three package types standardize shipping containers across product lines: <strong>Laptop Box</strong>, <strong>Phone Carton</strong>, and <strong>Small-Item Box</strong>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/04-package-types.png" data-lightbox-ref="Package Types" data-lightbox-caption="Package types defining dimensions and max weights for Laptop Box, Phone Carton, and Small-Item Box.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Package Types</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Package types list">
+                  <img src="assets/images/04-package-types.png" alt="Odoo Package Types list showing Laptop Box, Phone Carton, and Small-Item Box with height, width, length, and max weight" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Dimensions and max weight limits for all three package types.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Multi-Package Shipping</span>
+              <h2 class="flow-row__title">Multiple boxes on a single delivery</h2>
+              <p>An order can be split into distinct packages during picking and carried all the way through delivery validation and carrier dispatch on <code>TWH/OUT/00006</code>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/04-two-packages-delivery.png" data-lightbox-ref="TWH/OUT/00006" data-lightbox-caption="Multi-package delivery TWH/OUT/00006 dispatched via TWH Standard Courier with both packages attached.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH/OUT/00006 &middot; Done</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Multi-package delivery TWH/OUT/00006">
+                  <img src="assets/images/04-two-packages-delivery.png" alt="Delivery order TWH/OUT/00006 marked Done with two packages attached and sent to TWH Standard Courier" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Delivery <code>TWH/OUT/00006</code> shipped with two separate packages.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+
+        <!-- Additional Packing Views (2-column balanced pair) -->
+        <div class="subgrid subgrid--2">
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/04-put-in-pack.png" data-lightbox-ref="PACK0000008" data-lightbox-caption="Package PACK0000008 created in TWH / Packing Zone with computed shipping weight of 3.33 kg.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">PACK0000008</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Package PACK0000008">
+              <img src="assets/images/04-put-in-pack.png" alt="Package PACK0000008 in TWH Packing Zone with computed weight 3.33 kg" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>PACK0000008</code> inside <code>TWH / Packing Zone</code> (3.33 kg computed).</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact reveal" data-lightbox-src="assets/images/04-two-packages-pick.png" data-lightbox-ref="TWH/PICK/00020" data-lightbox-caption="Pick TWH/PICK/00020 for S00024 split across two packages: laptop boxs and phone box.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">TWH/PICK/00020</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Pick split into two packages">
+              <img src="assets/images/04-two-packages-pick.png" alt="Pick TWH/PICK/00020 showing LAP-001 and PHN-002 assigned to two separate packages" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>TWH/PICK/00020</code> assigning laptops and phones to separate boxes.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- STATION 05: DISPATCH -->
+      <section class="station" id="dispatch" data-station-code="05" data-station-name="Dispatch">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">05</span>
+            <span class="signboard__label">Dispatch</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Delivery orders moving out of <code>TWH / Output</code>, delivery notes, and cross-docking route configuration.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Outbound Delivery</span>
+              <h2 class="flow-row__title">Delivery orders</h2>
+              <p>After pick and pack steps finish, delivery order <code>TWH/OUT/00001</code> dispatches goods from <code>TWH / Output</code> directly to the customer for sales order <code>S00001</code>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/05-delivery-done.png" data-lightbox-ref="TWH/OUT/00001" data-lightbox-caption="Delivery order TWH/OUT/00001 validated from TWH / Output to BrightByte Retail Pvt Ltd for S00001.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH/OUT/00001 &middot; Done</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Delivery order TWH/OUT/00001">
+                  <img src="assets/images/05-delivery-done.png" alt="Delivery order TWH/OUT/00001 validated from TWH Output to BrightByte Retail Pvt Ltd" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>TWH/OUT/00001</code> validated out of <code>TWH / Output</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Dispatch Paperwork</span>
+              <h2 class="flow-row__title">Printed delivery note</h2>
+              <p>Each validated shipment produces a delivery note listing the order number, delivery address, package reference, ordered and delivered quantities, and estimated weight.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame win-frame--light-doc" data-lightbox-src="assets/images/05-delivery-slip.png" data-lightbox-ref="TWH/OUT/00005" data-lightbox-caption="Printed Delivery Note TWH/OUT/00005 for order S00019 showing package PACK0000003 and estimated weight (0.85 kg).">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Delivery Note &middot; TWH/OUT/00005</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Delivery Note TWH/OUT/00005">
+                  <img src="assets/images/05-delivery-slip.png" alt="Delivery Note TWH/OUT/00005 for order S00019 listing 5 units of PHN-002 in PACK0000003" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Delivery Note for <code>TWH/OUT/00005</code> / order <code>S00019</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Direct Flow</span>
+              <h2 class="flow-row__title">Cross-docking route</h2>
+              <p>The <strong>Cross Dock</strong> route pulls stock directly from <code>TWH / Input</code> to <code>TWH / Output</code> and then to <code>Customers</code>, bypassing main storage bins.</p>
+              <div class="flow-steps" aria-label="Cross-dock path">
+                <span class="flow-step">TWH / Input</span>
+                <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+                <span class="flow-step">TWH / Output</span>
+                <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+                <span class="flow-step">Customers</span>
+              </div>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/05-crossdock-route.png" data-lightbox-ref="Cross Dock" data-lightbox-caption="Cross Dock route rules pulling stock directly from TWH / Input to TWH / Output, then to Customers.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">Route &middot; Cross Dock</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Cross Dock route rules">
+                  <img src="assets/images/05-crossdock-route.png" alt="Odoo Cross Dock route configuration with rules pulling from TWH Input to Output and Output to Customers" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Cross Dock pull rules skipping <code>TWH / Stock</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STATION 06: RETURNS -->
+      <section class="station station--last" id="returns" data-station-code="06" data-station-name="Returns">
+        <div class="station__header">
+          <div class="signboard">
+            <span class="signboard__num">06</span>
+            <span class="signboard__label">Returns</span>
+            <span class="signboard__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+          </div>
+          <p class="station__lead">Customer returns linked back to the original delivery order, with stock counts updated upon completion.</p>
+        </div>
+
+        <div class="station__rows">
+          <!-- Row 1 -->
+          <article class="flow-row">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Reverse Logistics</span>
+              <h2 class="flow-row__title">Customer return transfer</h2>
+              <p>Return <code>TWH/IN/00027</code> references <code>Return of TWH/OUT/00005</code> and brings 1 unit of <code>[PHN-002] Apple iPhone 15 (128GB)</code> back through <code>TWH / Input</code>.</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/06-customer-return.png" data-lightbox-ref="TWH/IN/00027" data-lightbox-caption="Customer return transfer TWH/IN/00027 created against TWH/OUT/00005 receiving 1 unit of [PHN-002] into TWH / Input.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">TWH/IN/00027 &middot; Return</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Customer return TWH/IN/00027">
+                  <img src="assets/images/06-customer-return.png" alt="Return transfer TWH/IN/00027 linked to Return of TWH/OUT/00005 marked Done" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap"><code>TWH/IN/00027</code> validated against <code>TWH/OUT/00005</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="flow-row flow-row--reverse">
+            <div class="flow-row__text reveal">
+              <span class="flow-row__tag">Inventory Update</span>
+              <h2 class="flow-row__title">On-hand stock reflected</h2>
+              <p>After processing the return, on-hand inventory updates in Odoo for <code>[PHN-002] Apple iPhone 15 (128GB)</code> to reflect the returned unit (61 units on hand).</p>
+            </div>
+            <div class="flow-row__media reveal">
+              <figure class="win-frame" data-lightbox-src="assets/images/06-return-stock.png" data-lightbox-ref="PHN-002" data-lightbox-caption="Updated inventory showing 61 units on hand for [PHN-002] Apple iPhone 15 (128GB) after return.">
+                <div class="win-frame__bar">
+                  <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="win-frame__ref">PHN-002 &middot; Stock</span>
+                  <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+                </div>
+                <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Updated stock for PHN-002">
+                  <img src="assets/images/06-return-stock.png" alt="Product card showing Apple iPhone 15 (128GB) PHN-002 with 61 Units On Hand" loading="lazy" />
+                </button>
+                <figcaption class="win-frame__cap">Updated stock card showing <code>61 Units On Hand</code> for <code>PHN-002</code>.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- POST-STATION SECTION: ROLES -->
+    <section class="after-section after-section--tinted" id="roles" data-station-code="OPS" data-station-name="Roles">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Access &amp; Responsibilities</span>
+          <h2 class="section-title">Roles</h2>
+        </div>
+
+        <div class="roles-grid">
+          <article class="role-card reveal">
+            <span class="role-card__num">01</span>
+            <h3 class="role-card__title">Buyer</h3>
+            <p class="role-card__desc">Creates purchase orders.</p>
+          </article>
+          <article class="role-card reveal">
+            <span class="role-card__num">02</span>
+            <h3 class="role-card__title">Manager</h3>
+            <p class="role-card__desc">Approves large orders.</p>
+          </article>
+          <article class="role-card reveal">
+            <span class="role-card__num">03</span>
+            <h3 class="role-card__title">Picker</h3>
+            <p class="role-card__desc">Processes picking tasks.</p>
+          </article>
+        </div>
+
+        <div class="roles-evidence">
+          <div class="roles-evidence__text reveal">
+            <p>Each role operates under its own Odoo user account so purchase creation, approval at ₹5,00,000 and above, and warehouse task execution stay separated.</p>
+            <p class="mono-note">Shown: Delivery order <code>TWH/OUT/00002</code> completed under the <code>Picker</code> account.</p>
+          </div>
+          <figure class="win-frame reveal" data-lightbox-src="assets/images/roles-picker.png" data-lightbox-ref="Picker · TWH/OUT/00002" data-lightbox-caption="Delivery order TWH/OUT/00002 processed under the Picker user account.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">Picker &middot; TWH/OUT/00002</span>
+              <span class="win-frame__zoom" aria-hidden="true">Enlarge</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Picker user completing delivery order">
+              <img src="assets/images/roles-picker.png" alt="Odoo Inventory logged in as Picker user completing delivery order TWH/OUT/00002" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>TWH/OUT/00002</code> validated by the <code>Picker</code> user.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- POST-STATION SECTION: API TESTING -->
+    <section class="after-section" id="api-testing" data-station-code="API" data-station-name="API Testing">
+      <div class="container">
+        <div class="section-head section-head--row">
+          <div>
+            <span class="section-kicker">Postman &middot; Odoo API</span>
+            <h2 class="section-title">API testing</h2>
+            <p class="section-desc">Sales order and purchase order flows created and confirmed through the Odoo API with Postman, plus negative tests.</p>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Filter API test screenshots">
+            <button class="filter-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (8)</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="sales">Sales Orders</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="purchase">Purchase Orders</button>
+            <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="negative">Negative Tests</button>
+          </div>
+        </div>
+
+        <div class="api-grid" id="api-grid">
+          <figure class="win-frame win-frame--compact api-card" data-category="sales" data-lightbox-src="assets/images/api-create-so.png" data-lightbox-ref="POST sale.order/create" data-lightbox-caption="POST /json/2/sale.order/create returning new sales order ID 28 (200 OK).">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">200 OK &middot; Create SO</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Postman create sales order">
+              <img src="assets/images/api-create-so.png" alt="Postman POST request to sale.order/create returning ID 28 with 200 OK" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>POST /json/2/sale.order/create</code> &rarr; ID <code>28</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="sales" data-lightbox-src="assets/images/api-read-so.png" data-lightbox-ref="POST sale.order/search_read" data-lightbox-caption="POST /json/2/sale.order/search_read confirming S00028 is in sale state.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">200 OK &middot; Read S00028</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Postman read sales order S00028">
+              <img src="assets/images/api-read-so.png" alt="Postman response showing S00028 in sale state" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>S00028</code> confirmed in <code>sale</code> state.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="sales" data-lightbox-src="assets/images/api-so-delivered.png" data-lightbox-ref="POST stock.move/search_read" data-lightbox-caption="Warehouse moves query for S00028 showing TWH/PICK/00026, TWH/PACK/00011, and TWH/OUT/00007 all done.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">200 OK &middot; Moves Done</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Postman warehouse moves all done">
+              <img src="assets/images/api-so-delivered.png" alt="Postman stock.move response showing TWH/PICK/00026, TWH/PACK/00011, and TWH/OUT/00007 in done state" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>TWH/PICK/00026</code>, <code>PACK/00011</code>, <code>OUT/00007</code> done.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="purchase" data-lightbox-src="assets/images/api-create-po.png" data-lightbox-ref="POST purchase.order/create" data-lightbox-caption="POST /json/2/purchase.order/create returning purchase order ID 29 (200 OK).">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">200 OK &middot; Create PO</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Postman create purchase order">
+              <img src="assets/images/api-create-po.png" alt="Postman POST request to purchase.order/create returning ID 29 with 200 OK" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>POST /json/2/purchase.order/create</code> &rarr; ID <code>29</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="purchase" data-lightbox-src="assets/images/api-po-status.png" data-lightbox-ref="P00029 · receipt_status: full" data-lightbox-caption="PO status check showing P00029 confirmed in purchase state with receipt_status full.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref">200 OK &middot; P00029</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Postman PO P00029 status">
+              <img src="assets/images/api-po-status.png" alt="Postman purchase.order/search_read showing P00029 in purchase state with receipt_status full" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap"><code>P00029</code> confirmed with <code>receipt_status: full</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="negative" data-lightbox-src="assets/images/api-neg-401.png" data-lightbox-ref="401 Unauthorized" data-lightbox-caption="Negative test: invalid API key rejected with 401 Unauthorized.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref win-frame__ref--warn">401 &middot; Wrong API Key</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Negative test 401 Unauthorized">
+              <img src="assets/images/api-neg-401.png" alt="Postman negative test returning 401 Unauthorized Invalid apikey" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Negative test: invalid API key returns <code>401</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="negative" data-lightbox-src="assets/images/api-neg-404.png" data-lightbox-ref="404 Not Found" data-lightbox-caption="Negative test: unknown product ID (99999999) rejected with 404 Not Found.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref win-frame__ref--warn">404 &middot; Unknown Product</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Negative test 404 Not Found">
+              <img src="assets/images/api-neg-404.png" alt="Postman negative test returning 404 Not Found MissingError for unknown product ID 99999999" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Negative test: unknown product ID returns <code>404</code>.</figcaption>
+          </figure>
+
+          <figure class="win-frame win-frame--compact api-card" data-category="negative" data-lightbox-src="assets/images/api-neg-shortage.png" data-lightbox-ref="partially_available" data-lightbox-caption="Negative test: ordering 9,999 units against limited stock results in partially_available with 5 reserved.">
+            <div class="win-frame__bar">
+              <span class="win-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win-frame__ref win-frame__ref--warn">Shortage &middot; 9,999 Ordered</span>
+            </div>
+            <button class="win-frame__btn" type="button" aria-label="Enlarge screenshot: Negative test stock shortage">
+              <img src="assets/images/api-neg-shortage.png" alt="Postman negative test showing TWH/PICK/00027 with 9999 demanded, 5 reserved, and partially_available state" loading="lazy" />
+            </button>
+            <figcaption class="win-frame__cap">Negative test: 9,999 demanded, <code>5</code> reserved (<code>partially_available</code>).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- POST-STATION SECTION: TOOLS -->
+    <section class="after-section after-section--tinted" id="tools" data-station-code="STK" data-station-name="Tools">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Stack</span>
+          <h2 class="section-title">Tools</h2>
+        </div>
+        <ul class="tools-strip" aria-label="Tools used in this implementation">
+          <li class="tool-chip">Odoo Inventory</li>
+          <li class="tool-chip">Odoo Purchase</li>
+          <li class="tool-chip">Odoo Sales</li>
+          <li class="tool-chip">Postman</li>
+          <li class="tool-chip">CSV</li>
+          <li class="tool-chip">GitHub</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name">Kavin S</span>
+        <span class="footer__sub">WMS Functional Implementation &middot; TWH Tech Distribution Pvt Ltd</span>
+      </div>
+      <div class="footer__links">
+        <a class="footer__btn" href="https://github.com/kavinsrinivasan12/WMS-Functional-Implementation" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub Repo</span>
+        </a>
+        <a class="footer__btn" href="https://kavinsrinivasan.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" />
+          </svg>
+          <span>Portfolio</span>
+          <svg class="footer__ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </a>
+        <a class="footer__btn" href="https://linkedin.com/in/kavinsrinivasan12" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+          </svg>
+          <span>LinkedIn</span>
+          <svg class="footer__ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Click-to-Enlarge Lightbox Dialog -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__dialog">
+      <div class="lightbox__bar">
+        <span class="lightbox__ref" id="lightbox-ref"></span>
+        <button class="lightbox__close" type="button" data-lightbox-close aria-label="Close enlarged image">&times;</button>
+      </div>
+      <div class="lightbox__stage">
+        <button class="lightbox__nav lightbox__nav--prev" type="button" id="lightbox-prev" aria-label="Previous screenshot">&#8249;</button>
+        <img class="lightbox__img" id="lightbox-img" src="" alt="" />
+        <button class="lightbox__nav lightbox__nav--next" type="button" id="lightbox-next" aria-label="Next screenshot">&#8250;</button>
+      </div>
+      <p class="lightbox__caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
